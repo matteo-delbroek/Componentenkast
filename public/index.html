@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Componentenkast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pcb:#12180f;
+    --pcb-panel:#1a2216;
+    --pcb-panel-alt:#212b1c;
+    --hairline:rgba(233,232,219,0.08);
+    --silk:#e9e8db;
+    --silk-dim:#93a189;
+    --copper:#c4854e;
+    --copper-bright:#e0a56e;
+    --copper-dim:rgba(196,133,78,0.14);
+    --solder:#8fb0a6;
+    --danger:#bd5c53;
+    --danger-bright:#d6746a;
+    --radius:9px;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background-color:var(--pcb);
+    background-image:
+      radial-gradient(rgba(233,232,219,0.05) 1px, transparent 1px);
+    background-size:22px 22px;
+    color:var(--silk);
+    font-family:var(--sans);
+  }
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 26px;
+    background:rgba(18,24,15,0.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--hairline);
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:var(--mono); font-weight:600;
+    letter-spacing:0.08em; text-transform:uppercase; font-size:0.92rem;
+    color:var(--silk);
+  }
+  .logo .chip{
+    width:16px; height:16px; position:relative;
+    background:var(--pcb-panel-alt);
+    border:1.5px solid var(--copper);
+    border-radius:3px;
+  }
+  .logo .chip::before, .logo .chip::after{
+    content:""; position:absolute; background:var(--copper);
+  }
+  .logo .chip::before{ top:6px; left:-5px; width:5px; height:2px; box-shadow:0 0 0 1px var(--copper), 16px 0 0 0 var(--copper), 16px 0 0 1px var(--copper);}
+  .logo .chip::after{ left:6px; top:-5px; width:2px; height:5px; box-shadow:0 0 0 1px var(--copper), 0 16px 0 0 var(--copper), 0 16px 0 1px var(--copper);}
+
+  .btn{
+    font-family:var(--mono); font-weight:600; font-size:0.82rem;
+    letter-spacing:0.03em;
+    border-radius:7px; cursor:pointer; transition:all .15s ease;
+    border:1px solid transparent;
+  }
+  .btn-copper{
+    background:var(--copper); color:#161b12;
+    padding:9px 16px;
+  }
+  .btn-copper:hover{ background:var(--copper-bright); box-shadow:0 0 0 4px var(--copper-dim); }
+  .btn-ghost{
+    background:transparent; color:var(--silk-dim);
+    border-color:var(--hairline); padding:6px 11px; font-size:0.76rem;
+  }
+  .btn-ghost:hover{ border-color:var(--danger); color:var(--danger-bright); }
+
+  /* ---------- layout ---------- */
+  .container{ max-width:960px; margin:0 auto; padding:44px 20px 100px; }
+
+  .hero{ text-align:center; margin-bottom:38px; }
+  .hero h1{
+    font-family:var(--mono); font-size:1.5rem; font-weight:700;
+    letter-spacing:0.02em; margin:0 0 8px;
+  }
+  .hero p{ color:var(--silk-dim); margin:0 0 22px; font-size:0.95rem; }
+
+  .search-wrap{ position:relative; max-width:560px; margin:0 auto; }
+  .search-wrap .ico{
+    position:absolute; left:16px; top:50%; transform:translateY(-50%);
+    color:var(--silk-dim); font-size:1rem; pointer-events:none;
+  }
+  .search-input{
+    width:100%; background:var(--pcb-panel);
+    border:1px solid var(--hairline); color:var(--silk);
+    padding:14px 18px 14px 42px; border-radius:8px;
+    font-family:var(--mono); font-size:0.95rem; outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .search-input::placeholder{ color:var(--silk-dim); opacity:0.7; }
+  .search-input:focus{ border-color:var(--copper); box-shadow:0 0 0 3px var(--copper-dim); }
+
+  /* ---------- panels ---------- */
+  .panel{
+    background:var(--pcb-panel);
+    border:1px solid var(--hairline);
+    border-radius:12px;
+    padding:22px;
+    margin-bottom:30px;
+  }
+  .panel-head{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-bottom:16px; flex-wrap:wrap; gap:6px;
+  }
+  .panel-title{
+    font-family:var(--mono); font-size:0.95rem; font-weight:600;
+    letter-spacing:0.03em; margin:0; text-transform:uppercase;
+  }
+  .panel-meta{ font-family:var(--mono); font-size:0.78rem; color:var(--silk-dim); }
+  .panel-meta strong{ color:var(--copper-bright); }
+
+  /* ---------- table ---------- */
+  .table-scroll{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; text-align:left; }
+  th{
+    font-family:var(--mono); font-size:0.68rem; color:var(--silk-dim);
+    text-transform:uppercase; letter-spacing:0.09em;
+    padding:10px 14px; border-bottom:1px solid var(--hairline);
+    font-weight:500;
+  }
+  td{ padding:14px; border-bottom:1px solid var(--hairline); font-size:0.9rem; vertical-align:middle; }
+  tr:last-child td{ border-bottom:none; }
+  tr td{ transition:background-color .1s; }
+  tbody tr:hover td{ background-color:rgba(233,232,219,0.02); }
+
+  .eigen-naam{ font-weight:600; color:var(--silk); }
+  .officiele-naam{ font-family:var(--mono); font-size:0.82rem; color:var(--silk-dim); }
+
+  /* signature: resistor-style category chip with "leads" */
+  .chip{
+    position:relative; display:inline-flex; align-items:center;
+    margin:0 9px; padding:3px 10px;
+    font-family:var(--mono); font-size:0.7rem; text-transform:uppercase;
+    letter-spacing:0.05em; border-radius:3px; white-space:nowrap;
+    color:hsl(var(--h) 65% 78%);
+    background:hsl(var(--h) 40% 20% / 0.4);
+    border:1px solid hsl(var(--h) 55% 45%);
+  }
+  .chip::before, .chip::after{
+    content:""; position:absolute; top:50%; width:8px; height:2px;
+    background:hsl(var(--h) 55% 45%); transform:translateY(-50%);
+  }
+  .chip::before{ left:-8px; }
+  .chip::after{ right:-8px; }
+  .no-chip{ color:var(--silk-dim); font-size:0.85rem; }
+
+  /* quantity stepper */
+  .qty{ display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); }
+  .qty button{
+    width:22px; height:22px; border-radius:5px; border:1px solid var(--hairline);
+    background:var(--pcb-panel-alt); color:var(--silk); cursor:pointer;
+    font-size:0.85rem; line-height:1; display:flex; align-items:center; justify-content:center;
+    transition:all .12s;
+  }
+  .qty button:hover{ border-color:var(--copper); color:var(--copper-bright); }
+  .qty .val{ min-width:22px; text-align:center; font-weight:600; }
+  .qty .val.laag{ color:var(--danger-bright); }
+  .laag-dot{
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:var(--danger-bright); margin-left:6px;
+    box-shadow:0 0 0 3px rgba(189,92,83,0.18);
+  }
+
+  a.datasheet{ color:var(--solder); text-decoration:none; font-family:var(--mono); font-size:0.82rem; white-space:nowrap; }
+  a.datasheet:hover{ text-decoration:underline; }
+  .dash{ color:var(--silk-dim); }
+
+  .empty-row td{ text-align:center; color:var(--silk-dim); padding:36px 14px; font-family:var(--mono); font-size:0.85rem; }
+  .empty-row .sub{ display:block; margin-top:6px; font-size:0.78rem; opacity:0.75; }
+
+  /* ---------- form (index-card look) ---------- */
+  .card-form{
+    background:var(--pcb-panel);
+    border:1px dashed var(--hairline);
+    border-radius:12px;
+    padding:22px;
+    margin-bottom:30px;
+  }
+  .form-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:14px; margin-bottom:14px;
+  }
+  .field label{
+    display:block; font-family:var(--mono); font-size:0.68rem;
+    color:var(--silk-dim); text-transform:uppercase; letter-spacing:0.07em;
+    margin-bottom:6px;
+  }
+  .input-field{
+    width:100%; background:var(--pcb-panel-alt);
+    border:1px solid var(--hairline); color:var(--silk);
+    padding:11px 13px; border-radius:8px; font-size:0.9rem;
+    font-family:var(--sans); outline:none; transition:border-color .15s;
+  }
+  .input-field:focus{ border-color:var(--copper); }
+  .field-preview{ margin-top:7px; min-height:20px; }
+  .field-err{ color:var(--danger-bright); font-size:0.76rem; margin:-4px 0 12px; font-family:var(--mono); display:none; }
+
+  .btn-submit{
+    background:var(--copper); color:#161b12; font-weight:700;
+    border:none; padding:13px 20px; border-radius:9px; cursor:pointer;
+    width:100%; font-size:0.92rem; font-family:var(--mono);
+    letter-spacing:0.03em; transition:all .15s;
+  }
+  .btn-submit:hover{ background:var(--copper-bright); box-shadow:0 0 0 4px var(--copper-dim); }
+
+  .floating-btn{
+    position:fixed; bottom:22px; right:22px;
+    background:var(--copper); color:#161b12; font-weight:700;
+    border:none; padding:13px 19px; border-radius:50px; cursor:pointer;
+    display:flex; align-items:center; gap:8px;
+    font-family:var(--mono); font-size:0.85rem;
+    box-shadow:0 10px 25px rgba(0,0,0,0.45);
+    transition:transform .15s, background .15s;
+  }
+  .floating-btn:hover{ transform:translateY(-2px); background:var(--copper-bright); }
+
+  .toast{
+    position:fixed; left:22px; bottom:22px; z-index:200;
+    background:var(--pcb-panel-alt); border:1px solid var(--hairline);
+    border-left:3px solid var(--copper); color:var(--silk);
+    font-family:var(--mono); font-size:0.82rem;
+    padding:11px 16px; border-radius:7px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.4);
+    opacity:0; transform:translateY(8px); transition:all .2s ease;
+    pointer-events:none;
+  }
+  .toast.danger{ border-left-color:var(--danger); }
+  .toast.show{ opacity:1; transform:translateY(0); }
+
+  @media (max-width:640px){
+    .floating-btn span.label{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="chip"></span> Componentenkast</div>
+  <button class="btn btn-copper" onclick="gaNaarToevoegen()">+ Nieuw onderdeel</button>
+</header>
+
+<div class="container">
+
+  <div class="hero">
+    <h1>Zoek in de bakjes</h1>
+    <p>Typ een bijnaam, officiële naam of categorie om je voorraad te vinden.</p>
+    <div class="search-wrap">
+      <span class="ico">⌕</span>
+      <input type="text" id="zoekbalk" class="search-input" placeholder="bv. oled, regenmeter, esp32..." oninput="zoekenGedebounced()">
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3 class="panel-title">Inventaris</h3>
+      <span class="panel-meta" id="samenvatting"></span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Bijnaam</th>
+            <th>Officiële naam</th>
+            <th>Categorie</th>
+            <th>Voorraad</th>
+            <th>Datasheet</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="resultaten"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card-form" id="toevoegen-sectie">
+    <div class="panel-head">
+      <h3 class="panel-title">Nieuw label schrijven</h3>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="officieel">Officiële naam</label>
+        <input type="text" id="officieel" class="input-field" placeholder="bv. Raindrop Sensor">
+      </div>
+      <div class="field">
+        <label for="eigen">Eigen bijnaam</label>
+        <input type="text" id="eigen" class="input-field" placeholder="bv. Regenmeter">
+      </div>
+      <div class="field">
+        <label for="categorie">Categorie</label>
+        <input type="text" id="categorie" class="input-field" placeholder="bv. Sensor" oninput="updatePreview()">
+        <div class="field-preview" id="chip-preview"></div>
+      </div>
+      <div class="field">
+        <label for="aantal">Aantal</label>
+        <input type="number" id="aantal" class="input-field" min="0" value="1">
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:8px;">
+      <label for="link">Datasheet / uitleg (URL)</label>
+      <input type="url" id="link" class="input-field" placeholder="https://...">
+    </div>
+    <div class="field-err" id="form-err">Vul minstens een officiële naam of een bijnaam in.</div>
+    <button class="btn-submit" onclick="toevoegen()">Opslaan in inventaris</button>
+  </div>
+
+</div>
+
+<button class="floating-btn" onclick="gaNaarToevoegen()"><span>+</span><span class="label">Snel toevoegen</span></button>
+<div class="toast" id="toast"></div>
+
+<script>
+  const LAAG_VOORRAAD = 3;
+  let zoekTimer = null;
+
+  function escapeHtml(str){
+    return String(str ?? '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[c]));
+  }
+
+  function hueVoor(tekst){
+    let h = 0;
+    for (const ch of String(tekst)) h = (h * 31 + ch.charCodeAt(0)) % 360;
+    return h;
+  }
+
+  function toast(msg, danger=false){
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (danger ? ' danger' : '');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function zoekenGedebounced(){
+    clearTimeout(zoekTimer);
+    zoekTimer = setTimeout(zoeken, 250);
+  }
+
+  async function zoeken(){
+    const q = document.getElementById('zoekbalk').value;
+    const tbody = document.getElementById('resultaten');
+    let data;
+    try{
+      const res = await fetch(`/api/zoeken?q=${encodeURIComponent(q)}`);
+      if(!res.ok) throw new Error('Serverfout');
+      data = await res.json();
+    }catch(err){
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="6">Kon de inventaris niet laden.<span class="sub">Controleer of de server draait.</span></td></tr>`;
+      document.getElementById('samenvatting').textContent = '';
+      return;
+    }
+
+    const laag = data.filter(i => Number(i.aantal) <= LAAG_VOORRAAD).length;
+    document.getElementById('samenvatting').innerHTML =
+      `<strong>${data.length}</strong> onderdeel${data.length===1?'':'en'}` +
+      (laag ? ` &middot; <strong>${laag}</strong> bijna op` : '');
+
+    tbody.innerHTML = '';
+    if (data.length === 0){
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="6">Niets gevonden.<span class="sub">Andere zoekterm proberen, of hieronder toevoegen.</span></td></tr>`;
+      return;
+    }
+
+    data.forEach(item => {
+      const link = item.link
+        ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" class="datasheet">Datasheet ↗</a>`
+        : `<span class="dash">—</span>`;
+
+      const categorie = item.categorie
+        ? `<span class="chip" style="--h:${hueVoor(item.categorie)}">${escapeHtml(item.categorie)}</span>`
+        : `<span class="no-chip">—</span>`;
+
+      const aantal = Number(item.aantal) || 0;
+      const laagKlasse = aantal <= LAAG_VOORRAAD ? ' laag' : '';
+      const laagDot = aantal <= LAAG_VOORRAAD ? '<span class="laag-dot" title="Bijna op"></span>' : '';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="eigen-naam">${escapeHtml(item.eigen_naam) || '<span class="dash">—</span>'}</td>
+        <td class="officiele-naam">${escapeHtml(item.officiele_naam) || '<span class="dash">—</span>'}</td>
+        <td>${categorie}</td>
+        <td>
+          <span class="qty">
+            <button type="button" aria-label="Minder">−</button>
+            <span class="val${laagKlasse}">${aantal}</span>
+            <button type="button" aria-label="Meer">+</button>
+            ${laagDot}
+          </span>
+        </td>
+        <td>${link}</td>
+        <td><button class="btn btn-ghost" type="button">Verwijderen</button></td>
+      `;
+      const [minBtn, , plusBtn] = tr.querySelectorAll('.qty button, .qty .val');
+      tr.querySelectorAll('.qty button')[0].onclick = () => aanpassen(item.id, -1);
+      tr.querySelectorAll('.qty button')[1].onclick = () => aanpassen(item.id, 1);
+      tr.querySelector('.btn-ghost').onclick = () => verwijderen(item.id, item.eigen_naam || item.officiele_naam);
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function aanpassen(id, delta){
+    try{
+      const res = await fetch(`/api/aantal/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ delta })
+      });
+      if(!res.ok) throw new Error();
+      zoeken();
+    }catch{
+      toast('Kon voorraad niet aanpassen.', true);
+    }
+  }
+
+  function updatePreview(){
+    const cat = document.getElementById('categorie').value.trim();
+    const el = document.getElementById('chip-preview');
+    el.innerHTML = cat ? `<span class="chip" style="--h:${hueVoor(cat)}">${escapeHtml(cat)}</span>` : '';
+  }
+
+  async function toevoegen(){
+    const officieel = document.getElementById('officieel').value.trim();
+    const eigen = document.getElementById('eigen').value.trim();
+    const err = document.getElementById('form-err');
+
+    if (!officieel && !eigen){
+      err.style.display = 'block';
+      return;
+    }
+    err.style.display = 'none';
+
+    const item = {
+      officiele_naam: officieel,
+      eigen_naam: eigen,
+      categorie: document.getElementById('categorie').value.trim(),
+      aantal: parseInt(document.getElementById('aantal').value, 10) || 0,
+      link: document.getElementById('link').value.trim()
+    };
+
+    try{
+      const res = await fetch('/api/toevoegen', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(item)
+      });
+      if(!res.ok) throw new Error();
+    }catch{
+      toast('Opslaan is mislukt.', true);
+      return;
+    }
+
+    document.getElementById('officieel').value = '';
+    document.getElementById('eigen').value = '';
+    document.getElementById('categorie').value = '';
+    document.getElementById('aantal').value = '1';
+    document.getElementById('link').value = '';
+    updatePreview();
+
+    toast('Onderdeel opgeslagen.');
+    zoeken();
+  }
+
+  async function verwijderen(id, naam){
+    if (!confirm(`"${naam || 'dit onderdeel'}" verwijderen uit de inventaris?`)) return;
+    try{
+      const res = await fetch(`/api/verwijderen/${id}`, { method: 'DELETE' });
+      if(!res.ok) throw new Error();
+      toast('Onderdeel verwijderd.');
+      zoeken();
+    }catch{
+      toast('Verwijderen is mislukt.', true);
+    }
+  }
+
+  function gaNaarToevoegen(){
+    const elem = document.getElementById('toevoegen-sectie');
+    elem.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => document.getElementById('officieel').focus(), 400);
+  }
+
+  document.querySelectorAll('.card-form input').forEach(inp => {
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter'){ e.preventDefault(); toevoegen(); }
+    });
+  });
+
+  zoeken();
+</script>
+</body>
+</html>
